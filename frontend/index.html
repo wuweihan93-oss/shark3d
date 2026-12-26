@@ -9,19 +9,92 @@
 </head>
 <body>
 <div class="wrap">
-  <h2>Shark3D 生成</h2>
-  <div class="card" id="auth">加载中…</div>
+  <header class="top">
+    <div class="logo">🦈</div>
+    <div>
+      <h1>Shark3D 生成</h1>
+      <p class="sub">图片转 3D 模型 · TRELLIS 驱动 · 生成 GLB 可导入 Blender / Unity</p>
+    </div>
+  </header>
+
+  <div class="card auth" id="auth">加载中…</div>
+
   <div class="card">
-    <p><b>上传图片生成 3D</b> <span class="muted">单物体、白底效果最好</span></p>
-    <input type="file" id="img" accept="image/*">
-    <button id="go">生成 3D</button>
-    <span id="status" class="muted"></span>
-    <p class="muted">文字描述生成：先用任意文生图工具生成白底参考图，再上传到这里转 3D。</p>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="upload">📷 上传图片</button>
+      <button class="tab" data-tab="views">🧊 三视图</button>
+      <button class="tab" data-tab="text">✏️ 文字描述</button>
+    </div>
+
+    <section id="tab-upload" class="panel active">
+      <div class="drop" id="drop">
+        <input type="file" id="img" accept="image/*" hidden>
+        <img id="preview" alt="" hidden>
+        <div id="dropHint">
+          <div class="dropIcon">🖼️</div>
+          <p>点击选择图片，或拖拽到这里</p>
+          <p class="muted">单物体、白底效果最好</p>
+        </div>
+      </div>
+      <div class="row">
+        <input type="text" id="name" placeholder="模型名称（可选，如：粉色小猪）">
+        <button id="go" class="primary">生成 3D</button>
+      </div>
+    </section>
+
+    <section id="tab-views" class="panel">
+      <div class="views">
+        <label class="viewSlot">正面图 *<input type="file" id="vFront" accept="image/*"><img alt="" hidden></label>
+        <label class="viewSlot">侧面图<input type="file" id="vSide" accept="image/*"><img alt="" hidden></label>
+        <label class="viewSlot">背面图<input type="file" id="vBack" accept="image/*"><img alt="" hidden></label>
+      </div>
+      <p class="muted">当前生成服务为单图模式，将以正面图生成；侧面/背面图先留作参考，后续多视图服务上线后自动启用。</p>
+      <div class="row">
+        <input type="text" id="nameViews" placeholder="模型名称（可选）">
+        <button id="goViews" class="primary">生成 3D</button>
+      </div>
+    </section>
+
+    <section id="tab-text" class="panel">
+      <p>独立部署版暂未接入文生图服务。</p>
+      <p class="muted">先用任意文生图工具按描述生成一张<strong>单物体、白底</strong>参考图，再到「上传图片」转 3D，效果一致。提示词示例：<code>a cute pink pig figurine, single object, white background, product photo</code></p>
+      <button id="toUpload">去上传图片</button>
+    </section>
+
+    <div id="genStatus" class="genStatus" hidden>
+      <div class="spinner"></div>
+      <div>
+        <p id="genText">生成中…</p>
+        <p class="muted">已用时 <span id="genTime">0</span> 秒，通常约 1 分钟，请勿关闭页面</p>
+        <div class="bar"><div class="barFill"></div></div>
+      </div>
+    </div>
+    <p id="status" class="status"></p>
   </div>
+
   <div class="card">
-    <div id="view"></div>
-    <p><button id="dl" disabled>下载 GLB</button></p>
+    <div class="row between">
+      <b>模型预览</b>
+      <span class="muted">拖拽旋转 · 滚轮缩放 · 右键平移</span>
+    </div>
+    <div id="view"><div id="viewEmpty">生成或从模型库选择后在这里预览</div></div>
+    <div class="row wrapRow">
+      <button id="btnWire">线框</button>
+      <button id="btnSpin">自动旋转</button>
+      <button id="btnReset">重置视角</button>
+      <button id="dl" class="primary" disabled>下载 GLB</button>
+    </div>
   </div>
+
+  <div class="card">
+    <div class="row between">
+      <b>模型库</b>
+      <span class="muted">保存在本浏览器，换设备不互通</span>
+    </div>
+    <div id="library"><p class="muted">暂无模型，生成第一个吧。</p></div>
+  </div>
+
+  <footer class="muted center">Shark3D · 游客免费生成 1 次 · 所有者登录无限次</footer>
 </div>
 <script type="module" src="/static/app.js"></script>
 </body>
