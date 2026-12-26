@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shark3D 生成</title>
+<link rel="stylesheet" href="/static/style.css">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="wrap">
+  <h2>Shark3D 生成</h2>
+  <div class="card" id="auth">加载中…</div>
+  <div class="card">
+    <p><b>上传图片生成 3D</b> <span class="muted">单物体、白底效果最好</span></p>
+    <input type="file" id="img" accept="image/*">
+    <button id="go">生成 3D</button>
+    <span id="status" class="muted"></span>
+    <p class="muted">文字描述生成：先用任意文生图工具生成白底参考图，再上传到这里转 3D。</p>
+  </div>
+  <div class="card">
+    <div id="view"></div>
+    <p><button id="dl" disabled>下载 GLB</button></p>
+  </div>
+</div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
