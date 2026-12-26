@@ -47,7 +47,6 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+t.dataset.tab));
 });
-$('toUpload').onclick=()=>document.querySelector('[data-tab=upload]').click();
 
 // ---------- 上传区 ----------
 const drop=$('drop'),imgInput=$('img');
@@ -177,6 +176,7 @@ let timer=null;
 function setGenerating(on){
   $('genStatus').hidden=!on;
   $('go').disabled=on;$('goViews').disabled=on;
+  $('goText').disabled=on;$('regenText').disabled=on;$('confirmText').disabled=on;
   clearInterval(timer);
   if(on){
     const t0=Date.now();$('genTime').textContent='0';
@@ -210,3 +210,38 @@ async function generate(file,name,source){
 }
 $('go').onclick=()=>generate(imgInput.files[0],$('name').value.trim()||'未命名模型','上传图片');
 $('goViews').onclick=()=>generate($('vFront').files[0],$('nameViews').value.trim()||'未命名模型','三视图（正面）');
+
+// ---------- 文字描述 → 参考图 → 转 3D ----------
+let refFile=null,refUrl=null;
+async function genReference(){
+  const prompt=$('prompt').value.trim();
+  if(!prompt){setStatus('先输入文字描述','err');return;}
+  setStatus('');setGenerating(true);
+  $('genText').textContent='正在生成参考图…';
+  try{
+    const r=await fetch('/api/text2image',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt}),
+    });
+    if(!r.ok){
+      setStatus((await r.json().catch(()=>({}))).error||`参考图生成失败（${r.status}）`,'err');
+    }else{
+      const blob=await r.blob();
+      refFile=new File([blob],'reference.png',{type:blob.type||'image/png'});
+      if(refUrl)URL.revokeObjectURL(refUrl);
+      refUrl=URL.createObjectURL(blob);
+      $('refPreview').src=refUrl;
+      $('refBox').hidden=false;
+      if(!$('nameText').value)$('nameText').value=prompt.slice(0,30);
+      setStatus('参考图生成好了，满意就点「确认，转 3D」，不满意可重新生成','ok');
+    }
+  }catch(e){setStatus('出错: '+e.message,'err');}
+  setGenerating(false);
+}
+$('goText').onclick=genReference;
+$('regenText').onclick=genReference;
+$('confirmText').onclick=()=>{
+  if(!refFile){setStatus('先生成参考图','err');return;}
+  generate(refFile,$('nameText').value.trim()||$('prompt').value.trim().slice(0,30)||'未命名模型','文字描述');
+};

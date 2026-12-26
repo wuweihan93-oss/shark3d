@@ -56,9 +56,19 @@
     </section>
 
     <section id="tab-text" class="panel">
-      <p>独立部署版暂未接入文生图服务。</p>
-      <p class="muted">先用任意文生图工具按描述生成一张<strong>单物体、白底</strong>参考图，再到「上传图片」转 3D，效果一致。提示词示例：<code>a cute pink pig figurine, single object, white background, product photo</code></p>
-      <button id="toUpload">去上传图片</button>
+      <textarea id="prompt" rows="3" maxlength="1000" placeholder="描述你想要的物体，如：一只粉色小猪摆件"></textarea>
+      <p class="muted">会先生成一张<strong>单物体、白底</strong>参考图，确认满意后再转 3D；生成参考图不扣 3D 次数，可反复重新生成。</p>
+      <div class="row">
+        <input type="text" id="nameText" placeholder="模型名称（可选）">
+        <button id="goText" class="primary">生成参考图</button>
+      </div>
+      <div id="refBox" hidden>
+        <img id="refPreview" alt="参考图">
+        <div class="row">
+          <button id="regenText">🔄 重新生成</button>
+          <button id="confirmText" class="primary">确认，转 3D</button>
+        </div>
+      </div>
     </section>
 
     <div id="genStatus" class="genStatus" hidden>
