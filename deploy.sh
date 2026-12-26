@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shark3D 一键部署（腾讯云 Ubuntu）
+# Shark3D 一键部署（腾讯云 Ubuntu，前后端分离结构）
 # 用法：先改下面三行，再 sudo bash deploy.sh
 set -e
 
@@ -14,14 +14,16 @@ if [[ "$TRELLIS_URL" == *"你的"* || "$TRELLIS_KEY" == 填* || "$OWNER_PASSWORD
   exit 1
 fi
 
+SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_DIR=/opt/shark3d
 mkdir -p "$APP_DIR"
-cp "$(dirname "$0")/server.py" "$APP_DIR/server.py"
+rm -rf "$APP_DIR/frontend" "$APP_DIR/backend"
+cp -r "$SRC_DIR/frontend" "$SRC_DIR/backend" "$APP_DIR/"
 
 apt-get update -qq
 apt-get install -y -qq python3 python3-pip >/dev/null
-pip3 install -q --break-system-packages fastapi uvicorn httpx python-multipart || \
-pip3 install -q fastapi uvicorn httpx python-multipart
+pip3 install -q --break-system-packages -r "$APP_DIR/backend/requirements.txt" || \
+pip3 install -q -r "$APP_DIR/backend/requirements.txt"
 
 cat > /etc/systemd/system/shark3d.service <<EOF
 [Unit]
@@ -34,7 +36,7 @@ Environment=TRELLIS_URL=$TRELLIS_URL
 Environment=TRELLIS_KEY=$TRELLIS_KEY
 Environment=OWNER_PASSWORD=$OWNER_PASSWORD
 Environment=PORT=8899
-ExecStart=/usr/bin/python3 $APP_DIR/server.py
+ExecStart=/usr/bin/python3 $APP_DIR/backend/main.py
 Restart=always
 User=root
 
