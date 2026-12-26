@@ -10,7 +10,7 @@ import os, secrets, time
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI, UploadFile, File, Request, Form
+from fastapi import FastAPI, UploadFile, File, Request, Form, Body
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -86,6 +86,34 @@ async def generate(req: Request, file: UploadFile = File(...)):
     if not owner:
         r.set_cookie("guest_used", "1", max_age=365 * 86400, samesite="lax")
     return r
+
+
+@app.post("/api/text2image")
+async def text2image(req: Request, payload: dict = Body(...)):
+    # 权限同 /api/generate：游客次数已用完则拒绝；但生成参考图不扣 3D 次数（不写 guest_used）
+    if not is_owner(req) and req.cookies.get("guest_used") == "1":
+        return JSONResponse({"error": "游客免费次数已用完，登录后无限次"}, 403)
+    if not TRELLIS_URL:
+        return JSONResponse({"error": "服务器未配置 TRELLIS_URL"}, 500)
+    prompt = str(payload.get("prompt") or "").strip()
+    if not prompt:
+        return JSONResponse({"error": "先输入文字描述"}, 400)
+    if len(prompt) > 1000:
+        return JSONResponse({"error": "描述太长（最多 1000 字）"}, 400)
+    try:
+        async with httpx.AsyncClient(timeout=300) as c:
+            resp = await c.post(
+                TRELLIS_URL + "/text2image",
+                json={"prompt": prompt},
+                headers={"X-API-Key": TRELLIS_KEY},
+            )
+    except Exception as e:
+        return JSONResponse({"error": f"连不上生成服务: {e}"}, 502)
+    if resp.status_code != 200:
+        return JSONResponse(
+            {"error": f"文生图服务返回 {resp.status_code}: {resp.text[:300]}"}, 502)
+    return Response(resp.content,
+                    media_type=resp.headers.get("content-type", "image/png"))
 
 
 @app.get("/health")
